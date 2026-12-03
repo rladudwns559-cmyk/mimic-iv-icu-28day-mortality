@@ -162,7 +162,7 @@ table.t th,table.t td{border:1px solid var(--border);padding:6px 8px;text-align:
  </div>
  <div>
   <div class="sec"><span class="no">3</span><span class="t">결과</span></div>
-  <div id="result"><div class="card empty">환자 정보를 넣고 ‘28일 사망 위험 계산’을 누르세요.<br>환자1·환자2 버튼을 누르면 바로 결과를 볼 수 있습니다.</div></div>
+  <div id="result"><div class="card empty">환자 정보를 넣고 ‘28일 사망 위험 계산’을 누르세요.<br>환자1~6 버튼을 누르면 바로 결과를 볼 수 있습니다.</div></div>
  </div>
 </div></section>
 

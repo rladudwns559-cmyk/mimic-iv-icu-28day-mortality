@@ -512,7 +512,7 @@ with gr.Blocks(title="ICU 28일 사망 위험 대시보드") as demo:
             sec(3, "결과")
             out_card = gr.HTML(f"<div class='card empty'><div class='big-ic'>{icon(IC_HEART, 32)}</div>"
                                "<b>환자 정보를 넣고 ‘28일 사망 위험 계산’을 누르세요</b>"
-                               "<div class='muted' style='margin-top:4px'>환자1·환자2 버튼을 누르면 바로 결과가 나옵니다.</div></div>")
+                               "<div class='muted' style='margin-top:4px'>환자1~6 버튼을 누르면 바로 결과가 나옵니다.</div></div>")
             out_factor = gr.Plot(label="이 환자의 위험 요인")
             out_text = gr.HTML()
             out_pos = gr.Plot(label="테스트 환자 분포에서의 위치")

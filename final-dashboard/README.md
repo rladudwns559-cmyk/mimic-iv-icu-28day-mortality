@@ -27,7 +27,8 @@ final-dashboard/
     ├── roc.png, pr.png    ROC·PR 곡선 (테스트 4,517명)
     ├── assets.json        입력 순서·ICU 범주·변수별 분포·보정표·예시 환자 (집계값만, 환자 개인 자료 없음)
     ├── dashboard_screenshot.png  예전 화면의 가상 환자 A(81.8%) 계산 캡처 (지금은 쓰지 않음)
-    ├── dashboard_screenshot_v2.png  지금 화면의 환자1(81.8%) 계산 캡처 (보고서 그림 C1, 발표자료 11쪽)
+    ├── dashboard_screenshot_v2.png  환자1·2 버튼만 있던 화면의 캡처 (지금은 쓰지 않음)
+    ├── dashboard_screenshot_v3.png  지금 화면(환자1~6 버튼)의 환자1(81.8%) 계산 캡처 (보고서 그림 C1, 발표자료 11쪽)
     └── report_extras/     보고서 집계(csv)와 그림
 ```
 
