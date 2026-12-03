@@ -26,8 +26,8 @@ final-dashboard/
     ├── metrics.csv        테스트 성능 지표
     ├── roc.png, pr.png    ROC·PR 곡선 (테스트 4,517명)
     ├── assets.json        입력 순서·ICU 범주·변수별 분포·보정표·예시 환자 (집계값만, 환자 개인 자료 없음)
-    ├── dashboard_screenshot.png  예전 화면의 가상 환자 A(81.8%) 계산 캡처 (보고서 그림 C1의 원본)
-    ├── dashboard_screenshot_v2.png  지금 화면의 환자1(81.8%) 계산 캡처 (발표자료 11쪽)
+    ├── dashboard_screenshot.png  예전 화면의 가상 환자 A(81.8%) 계산 캡처 (지금은 쓰지 않음)
+    ├── dashboard_screenshot_v2.png  지금 화면의 환자1(81.8%) 계산 캡처 (보고서 그림 C1, 발표자료 11쪽)
     └── report_extras/     보고서 집계(csv)와 그림
 ```
 
@@ -50,7 +50,7 @@ cd final-dashboard
 ..\.venv\Scripts\python app.py
 ```
 
-이미 `.venv`가 있으면 첫 줄은 건너뜁니다. `train.py`가 끝날 때 아래 확인 숫자와 같은 값(테스트 ROC-AUC 0.8189, 가상 환자 A 81.8%, B 1.5%)이
+이미 `.venv`가 있으면 첫 줄은 건너뜁니다. `train.py`가 끝날 때 아래 확인 숫자와 같은 값(테스트 ROC-AUC 0.8189, 환자1 81.8%, 환자2 1.5%)이
 나와야 하며, 팀 기록과 다르면 실행이 멈추고 이유를 알려 줍니다.
 그다음부터는 `app.py`만 실행하면 됩니다. 브라우저에서 `http://127.0.0.1:7860`을 엽니다.
 
