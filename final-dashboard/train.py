@@ -190,6 +190,34 @@ def main():
             Sodium=(138, 139, 140), Potassium=(4.0, 4.2, 4.5), Bicarbonate=(23, 24, 25), AnionGap=(11, 12, 13),
             Hemoglobin=(10.4, 10.9, 11.5), Hematocrit=(31, 32.5, 34), WBC=(8.5, 10, 11.5), Platelet=(170, 185, 200),
             INR=(1.2, 1.25, 1.3), Lactate=(1.2, 1.6, 2.1)),
+        "가상 환자 C · 고령 폐렴": case(
+            80, "F", "Medical/Surgical Intensive Care Unit (MICU/SICU)",
+            HR=(82, 95, 112), RR=(18, 23, 28), SpO2=(90, 94, 98), SBP=(98, 122, 146), DBP=(48, 60, 74),
+            MAP=(66, 80, 96), Temperature=(37.1, 37.9, 38.7), Creatinine=(1.1, 1.2, 1.3), Glucose=(110, 142.5, 175),
+            Sodium=(136, 138, 140), Potassium=(3.8, 4.1, 4.4), Bicarbonate=(21, 22.5, 24), AnionGap=(13, 14, 15),
+            Hemoglobin=(10.8, 11.2, 11.6), Hematocrit=(33, 34.5, 36), WBC=(13, 14.5, 16), Platelet=(210, 225, 240),
+            INR=(1.2, 1.25, 1.3), Lactate=(1.4, 1.8, 2.2)),
+        "가상 환자 D · 급성 신손상·대사성 산증": case(
+            69, "M", "Medical Intensive Care Unit (MICU)",
+            HR=(88, 104, 122), RR=(20, 27, 34), SpO2=(90, 95, 99), SBP=(86, 106, 128), DBP=(42, 54, 66),
+            MAP=(58, 70, 84), Temperature=(35.8, 36.6, 37.3), Creatinine=(3.6, 4.1, 4.6), Glucose=(85, 137.5, 190),
+            Sodium=(131, 133, 135), Potassium=(5.4, 5.9, 6.4), Bicarbonate=(11, 13, 15), AnionGap=(22, 25, 28),
+            Hemoglobin=(9.0, 9.6, 10.2), Hematocrit=(27, 29, 31), WBC=(12, 13.5, 15), Platelet=(130, 145, 160),
+            INR=(1.4, 1.5, 1.6), Lactate=(2.8, 3.55, 4.3)),
+        "가상 환자 E · 젊은 외상 환자 안정": case(
+            31, "M", "Trauma SICU (TSICU)",
+            HR=(72, 86, 102), RR=(14, 17, 22), SpO2=(96, 98, 100), SBP=(112, 126, 142), DBP=(60, 70, 82),
+            MAP=(76, 88, 100), Temperature=(36.5, 37.0, 37.6), Creatinine=(0.8, 0.85, 0.9), Glucose=(96, 118, 140),
+            Sodium=(139, 140, 141), Potassium=(3.8, 4.0, 4.2), Bicarbonate=(23, 24.5, 26), AnionGap=(10, 11, 12),
+            Hemoglobin=(11.8, 12.4, 13.0), Hematocrit=(35, 37, 39), WBC=(9, 11, 13), Platelet=(190, 210, 230),
+            INR=(1.1, 1.15, 1.2), Lactate=(1.4, 1.8, 2.2)),
+        # 젖산·INR을 재지 않은 환자: 미측정이 예측에 어떻게 반영되는지 보여 주기 위한 사례
+        "가상 환자 F · 뇌졸중, 젖산·INR 미측정": case(
+            74, "F", "Neuro Intermediate",
+            HR=(62, 74, 90), RR=(14, 17, 21), SpO2=(94, 97, 99), SBP=(138, 156, 178), DBP=(66, 78, 92),
+            MAP=(90, 104, 118), Temperature=(36.4, 36.8, 37.3), Creatinine=(0.9, 0.95, 1.0), Glucose=(120, 150, 180),
+            Sodium=(139, 140, 141), Potassium=(3.9, 4.1, 4.3), Bicarbonate=(24, 25, 26), AnionGap=(11, 12, 13),
+            Hemoglobin=(12.0, 12.5, 13.0), Hematocrit=(36, 37.5, 39), WBC=(8, 9, 10), Platelet=(220, 235, 250)),
     }
     (OUT / "assets.json").write_text(json.dumps(assets, ensure_ascii=False, indent=1), encoding="utf-8")
 
