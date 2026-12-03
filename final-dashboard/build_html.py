@@ -131,23 +131,13 @@ table.t th,table.t td{border:1px solid var(--border);padding:6px 8px;text-align:
 .scroll{overflow-x:auto}
 .imgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.imgs img,.imgs svg{width:100%;height:auto;background:#fff;border-radius:12px}
 @media (max-width:1000px){.imgs{grid-template-columns:1fr}}
-.foot{text-align:center;font-size:13px;margin-top:20px}
+.footnote{text-align:center;font-size:12px;color:#6b7785;margin:22px 0 6px}
 [hidden]{display:none!important}
 </style></head>
 <body><div class="wrap">
 <header class="topbar"><div><div class="sys">ICU CLINICAL DECISION SUPPORT · RESEARCH PROTOTYPE</div>
 <h1>ICU 28일 사망 위험 평가</h1></div>
 <div class="perf">MIMIC-IV · 첫 ICU 입실 성인<br>입실 후 첫 24시간 활력징후·혈액검사</div></header>
-<div class="tiles" id="tiles"></div>
-<div class="banner" id="disc1"></div>
-<div class="team"><b>1트랙 2팀 팀원 전용</b> · MIMIC-IV 제한 데이터로 학습한 모델이 들어 있는 파일입니다. 팀원 외에는 보내거나 올리지 마세요.</div>
-
-<div class="tabs" role="tablist">
-  <button role="tab" aria-selected="true" data-tab="p1">환자 위험 평가</button>
-  <button role="tab" aria-selected="false" data-tab="p2">여러 환자 한 번에 (CSV)</button>
-  <button role="tab" aria-selected="false" data-tab="p3">모델 정보·한계</button>
-</div>
-
 <section id="p1"><div class="grid">
  <div>
   <div class="card">
@@ -172,26 +162,11 @@ table.t th,table.t td{border:1px solid var(--border);padding:6px 8px;text-align:
  </div>
  <div>
   <div class="sec"><span class="no">3</span><span class="t">결과</span></div>
-  <div id="result"><div class="card empty">환자 정보를 넣고 ‘28일 사망 위험 계산’을 누르세요.<br>예시 버튼을 누르면 바로 결과를 볼 수 있습니다.</div></div>
+  <div id="result"><div class="card empty">환자 정보를 넣고 ‘28일 사망 위험 계산’을 누르세요.<br>환자1·환자2 버튼을 누르면 바로 결과를 볼 수 있습니다.</div></div>
  </div>
 </div></section>
 
-<section id="p2" hidden><div class="card">
- <div class="sec"><span class="no">1</span><span class="t">양식 내려받기</span><span class="hint">예시 2명이 들어 있습니다. 같은 열 이름으로 채워 주세요.</span></div>
- <button class="btn" id="tpl">양식 파일 내려받기 (CSV)</button>
- <div class="sec" style="margin-top:18px"><span class="no">2</span><span class="t">채운 파일 올리기</span></div>
- <input type="file" id="csv" accept=".csv">
- <div id="batchout" style="margin-top:14px"></div>
-</div></section>
-
-<section id="p3" hidden>
- <div class="card" id="modelinfo"></div>
- <div class="card"><b>테스트 환자 4,517명 성능 그림</b><div class="imgs" style="margin-top:10px">
-   <img alt="ROC curve" src="__ROC__"><img alt="Precision-recall curve" src="__PR__"><div id="calsvg"></div></div></div>
- <div class="card"><b>경보 기준별 성능 (테스트 환자)</b><div class="scroll" id="thtable" style="margin-top:8px"></div></div>
-</section>
-
-<div class="banner foot" id="disc2"></div>
+<div class="footnote" id="disc2"></div>
 </div>
 <script>const DATA = __DATA__;</script>
 <script>const MODEL = __MODEL__;</script>
@@ -205,20 +180,7 @@ const FIELDS = ["min", "mean", "max", "count"], FK = {min: "최저", mean: "평�
 const EN = {ICU: "First ICU type", age: "Age", gender: "Sex"};
 const M = DATA.metrics, MEAN = DATA.development_mortality;
 const TH = {}; DATA.thresholds.forEach(t => TH[Math.round(t.threshold * 100) / 100] = t);
-const DISC = "<b>주의 · 교육용 연구 모델입니다. 실제 진료·치료 결정에 사용할 수 없습니다.</b> 임상 판단을 대신하지 않으며, 의료기기로 허가받지 않았습니다.";
-$("#disc1").innerHTML = DISC; $("#disc2").innerHTML = DISC;
-$("#tiles").innerHTML = [
-  [DATA.n_development.toLocaleString() + "명", `학습 환자 (사망률 ${pct1(MEAN)})`],
-  [DATA.n_test.toLocaleString() + "명", `테스트 환자 (사망 ${DATA.test_deaths.toLocaleString()}명)`],
-  [M.roc_auc.toFixed(3), "ROC-AUC · 순위 구분력"],
-  [M.average_precision.toFixed(3), `PR-AUC · 무작위의 ${(M.average_precision / DATA.test_mortality).toFixed(1)}배`]
-].map(([v, l]) => `<div class="tile"><div class="v num">${v}</div><div class="l">${l}</div></div>`).join("");
-
-// 탭
-document.querySelectorAll(".tabs[role=tablist] button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".tabs[role=tablist] button").forEach(x => x.setAttribute("aria-selected", x === b));
-  ["p1", "p2", "p3"].forEach(id => $("#" + id).hidden = id !== b.dataset.tab);
-});
+$("#disc2").textContent = "교육용 연구 모델 · 실제 진료에 사용할 수 없음";
 // ICU 목록
 DATA.icu_categories.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = DATA.ICU_KO[c] || c; $("#icu").append(o); });
 // 측정값 입력칸
@@ -236,8 +198,8 @@ function showKind(kind) {
 document.querySelectorAll(".vtabs button").forEach(b => b.onclick = () => showKind(b.dataset.v));
 showKind("vital");
 // 예시 버튼
-Object.entries(DATA.examples).forEach(([name, ex]) => {
-  const b = document.createElement("button"); b.className = "btn"; b.textContent = "예시 " + name.replace("가상 환자 ", "");
+Object.values(DATA.examples).forEach((ex, i) => {
+  const b = document.createElement("button"); b.className = "btn"; b.textContent = "환자" + (i + 1);
   b.onclick = () => fill(ex); $("#exbtns").append(b);
 });
 const clr = document.createElement("button"); clr.className = "btn"; clr.textContent = "모두 지우기";
@@ -370,95 +332,6 @@ $("#run").onclick = () => {
   $("#status").innerHTML = `<div class="status" role="status">계산 완료 · 28일 사망 예측 <b style="color:${color}">${pct1(r.prob)} (${DATA.RISK_SHAPE[label]} 위험 ${label})</b> · 결과는 오른쪽</div>`;
 };
 
-// ---------- CSV
-const COLS = ["patient_id", "age", "sex(M/F)", "first_careunit"].concat(DATA.VAR_KEYS.flatMap(k => FIELDS.map(f => `${k}_${f}`)));
-function download(name, text) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["﻿" + text], {type: "text/csv;charset=utf-8"}));
-  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-const csvCell = v => { if (v === null || v === undefined) return ""; const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-$("#tpl").onclick = () => {
-  const rows = Object.values(DATA.examples).map((ex, i) => [`example_${i + 1}`, ex.age, ex.gender, ex.icu]
-    .concat(DATA.VAR_KEYS.flatMap(k => FIELDS.map(f => (ex.vars[k] || {})[f] ?? "")) ));
-  download("icu_28day_template.csv", [COLS].concat(rows).map(r => r.map(csvCell).join(",")).join("\n"));
-};
-function parseCsv(text) {
-  const rows = []; let row = [], cell = "", q = false;
-  text = text.replace(/^﻿/, "");
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
-    else if (c === '"') q = true;
-    else if (c === ",") { row.push(cell); cell = ""; }
-    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
-    else cell += c;
-  }
-  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter(r => r.some(x => x.trim() !== ""));
-}
-$("#csv").onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  const rows = parseCsv(await f.text());
-  const head = rows[0].map(h => h.trim()), body = rows.slice(1);
-  const miss = ["age", "sex(M/F)", "first_careunit"].filter(c => !head.includes(c));
-  if (miss.length) { $("#batchout").innerHTML = `<div class="err">필수 열이 없습니다: ${esc(miss.join(", "))}. 양식 파일을 내려받아 쓰세요.</div>`; return; }
-  const out = [];
-  for (const r of body) {
-    const get = c => { const i = head.indexOf(c); return i < 0 ? null : (r[i] ?? "").trim() || null; };
-    const errs = [];
-    const p = {age: parse(get("age"), "age", errs), gender: (get("sex(M/F)") || "").toUpperCase(), icu: get("first_careunit") || "", vars: {}};
-    for (const k of DATA.VAR_KEYS) { p.vars[k] = {}; for (const fd of FIELDS) p.vars[k][fd] = parse(get(`${k}_${fd}`), `${k}_${fd}`, errs); }
-    const res = evaluate(p, errs, true);
-    if (res.errors.length) { out.push([get("patient_id"), "", "", "", "", res.errors.join(" / ")]); continue; }
-    const top = Object.entries(res.groups).sort((a, b) => b[1] - a[1]).slice(0, 3).filter(x => x[1] > 0).map(x => groupLabel(x[0]));
-    out.push([get("patient_id"), res.prob.toFixed(4), riskBand(res.prob)[0], res.prob >= 0.3 ? "예" : "아니오", top.join(", "), ""]);
-  }
-  const H = ["patient_id", "probability", "risk", "alert_30", "top_factors", "problem"];
-  $("#batchout").innerHTML = `<div class="scroll"><table class="t"><tr>${H.map(h => `<th>${h}</th>`).join("")}</tr>` +
-    out.map(r => `<tr>${r.map(c => `<td>${esc(c ?? "")}</td>`).join("")}</tr>`).join("") + "</table></div>" +
-    `<button class="btn" id="dl" style="margin-top:10px">결과 내려받기 (CSV)</button>`;
-  $("#dl").onclick = () => download("icu_28day_predictions.csv", [H].concat(out).map(r => r.map(csvCell).join(",")).join("\n"));
-};
-
-// ---------- 모델 정보
-(function () {
-  const S = DATA.std_estimation_check;
-  $("#modelinfo").innerHTML = `<h3 style="margin-top:0">이 대시보드가 쓰는 모델</h3><ul>
-   <li><b>XGBoost</b> · 입력 150개: 나이·성별, 활력징후 7종과 혈액검사 12종의 첫 24시간 최저·평균·최고·표준편차·측정 횟수·측정 여부, 표준편차 결측 여부 19개, 첫 ICU 유형 15개</li>
-   <li>빈 값은 채우지 않고 그대로 두고(XGBoost가 직접 처리), 측정하지 않았다는 사실 자체를 입력으로 씁니다.</li>
-   <li>학습: MIMIC-IV 첫 ICU 입실 성인 <b>${DATA.n_development.toLocaleString()}명</b> (28일 사망률 ${pct1(MEAN)})</li>
-   <li>평가: 학습에 쓰지 않은 <b>${DATA.n_test.toLocaleString()}명</b> (사망 ${DATA.test_deaths.toLocaleString()}명)</li>
-   <li>이 파일은 저장된 모델을 그대로 넣어 브라우저에서 계산합니다. 확인 숫자: 가상 환자 A ${pct1(Object.values(DATA.example_probabilities)[0])}, B ${pct1(Object.values(DATA.example_probabilities)[1])}</li></ul>
-   <table class="t"><tr><th>지표</th><th>값</th><th>의미</th></tr>
-   <tr><td>ROC-AUC</td><td><b>${M.roc_auc.toFixed(3)}</b></td><td>사망·생존 환자를 한 명씩 뽑으면 약 ${pct0(M.roc_auc)}에서 사망 환자에게 더 높은 위험을 줌</td></tr>
-   <tr><td>PR-AUC (AP)</td><td><b>${M.average_precision.toFixed(3)}</b></td><td>무작위 예측 기준 ${DATA.test_mortality.toFixed(3)}의 약 ${(M.average_precision / DATA.test_mortality).toFixed(1)}배</td></tr>
-   <tr><td>Brier</td><td><b>${M.brier_score.toFixed(3)}</b></td><td>모두에게 평균 사망률을 준 예측(${DATA.brier_reference.toFixed(3)})보다 오차 ${pct0(1 - M.brier_score / DATA.brier_reference)} 감소</td></tr></table>
-   <h3>입력 방법</h3><ul>
-   <li>각 변수에 <b>입실 후 첫 24시간</b>의 최저·최고값을 넣습니다. 평균을 비우면 최저와 최고의 중간값, 측정 횟수를 비우면 학습 환자의 중앙 횟수를 씁니다.</li>
-   <li>검사를 하지 않았다면 칸을 모두 비워 두세요. "미측정"으로 계산되며, 학습 데이터에서도 미측정 여부가 위험과 관련 있었습니다.</li>
-   <li>표준편차는 최저·최고 범위로 추정합니다. 테스트 환자에서 실제 표준편차 대신 추정값을 넣었을 때 ROC-AUC ${S.roc_auc.toFixed(3)}, 예측 차이 중앙값 ${(S.median_abs_diff * 100).toFixed(1)}%p였습니다.</li></ul>
-   <h3>한계 — 반드시 읽어 주세요</h3><ol>
-   <li>한 병원(Beth Israel Deaconess Medical Center)의 2008~2019년 자료로 만든 모델입니다. 다른 병원·다른 시기에는 성능이 다를 수 있고 외부 검증을 하지 않았습니다.</li>
-   <li>같은 테스트 환자를 이전 모델 평가에도 썼기 때문에 완전히 처음 보는 데이터의 성능은 아닙니다.</li>
-   <li>입실 24시간 전에 퇴실·사망한 환자와 28일 결과를 확인할 수 없는 환자는 학습에서 빠졌습니다.</li>
-   <li>APACHE II·SAPS II 같은 기존 중증도 점수와 직접 비교하지 못했습니다.</li>
-   <li>요인 그래프는 예측에 대한 기여이며 원인이나 치료 효과가 아닙니다.</li></ol>`;
-  $("#thtable").innerHTML = `<table class="t"><tr><th>경보 기준</th><th>사망자 포착(민감도)</th><th>생존자 오경보</th><th>경보 중 실제 사망(PPV)</th><th>전체 중 경보 비율</th><th>놓친 사망자</th></tr>` +
-    DATA.thresholds.map(t => `<tr><td>${pct0(t.threshold)}</td><td>${pct1(t.sensitivity)}</td><td>${pct1(1 - t.specificity)}</td><td>${pct1(t.ppv)}</td><td>${pct1(t.alert_rate)}</td><td>${t.fn} / ${t.fn + t.tp}명</td></tr>`).join("") + "</table>";
-  const W = 420, P = 50, X = v => P + v * (W - P - 16), Y = v => W - P - v * (W - P - 16);
-  let s = `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Calibration plot"><text x="${W / 2}" y="16" text-anchor="middle" font-size="13">Calibration (test set, n=4,517)</text>`;
-  s += `<rect x="${P}" y="16" width="${W - P - 16}" height="${W - P - 16}" fill="none" stroke="#212b32"/>`;
-  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="gray" stroke-dasharray="5 4"/>`;
-  const pts = DATA.calibration.map(c => `${X(c.mean_predicted)},${Y(c.observed)}`).join(" ");
-  s += `<polyline points="${pts}" fill="none" stroke="#005eb8" stroke-width="2"/>`;
-  DATA.calibration.forEach(c => s += `<circle cx="${X(c.mean_predicted)}" cy="${Y(c.observed)}" r="4" fill="#005eb8"/>`);
-  for (let v = 0; v <= 1.001; v += 0.2) { s += `<text x="${X(v)}" y="${Y(0) + 16}" font-size="11" text-anchor="middle">${v.toFixed(1)}</text><text x="${P - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${v.toFixed(1)}</text>`; }
-  s += `<text x="${X(0.5)}" y="${W - 8}" font-size="12" text-anchor="middle">Mean predicted probability</text>`;
-  s += `<text x="14" y="${Y(0.5)}" font-size="12" text-anchor="middle" transform="rotate(-90 14 ${Y(0.5)})">Observed 28-day mortality</text>`;
-  s += `<text x="${P + 10}" y="36" font-size="11" fill="gray">--- Perfect calibration</text><text x="${P + 10}" y="52" font-size="11" fill="#005eb8">●— XGBoost (10 groups)</text></svg>`;
-  $("#calsvg").innerHTML = s;
-})();
 </script></body></html>
 """
 
@@ -470,7 +343,7 @@ def main():
     page = (PAGE.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",", ":")))
                 .replace("__MODEL__", json.dumps(model, separators=(",", ":")))
                 .replace("__CORE__", core_js)
-                .replace("__ROC__", img64("roc.png")).replace("__PR__", img64("pr.png")))
+                )
     HTML_PATH.write_text(page, encoding="utf-8")
     print(HTML_PATH, f"{HTML_PATH.stat().st_size / 1e6:.2f} MB")
     return data, model, core_js

@@ -444,8 +444,7 @@ MODEL_MD = f"""
 5. 요인 그래프는 예측에 대한 기여이며 원인이나 치료 효과가 아닙니다.
 """
 
-DISCLAIMER = ("<b>주의 · 교육용 연구 모델입니다. 실제 진료·치료 결정에 사용할 수 없습니다.</b> "
-              "임상 판단을 대신하지 않으며, 의료기기로 허가받지 않았습니다.")
+FOOTNOTE = "교육용 연구 모델 · 실제 진료에 사용할 수 없음"
 
 
 def sec(no, title, hint=""):
@@ -476,87 +475,56 @@ with gr.Blocks(title="ICU 28일 사망 위험 대시보드") as demo:
     <div><div class="sys">ICU Clinical Decision Support · Research Prototype</div>
     <h1>ICU 28일 사망 위험 평가</h1></div></div>
   <div class="perf">MIMIC-IV · 첫 ICU 입실 성인<br>입실 후 첫 24시간 활력징후·혈액검사</div>
-</header>
-<div class="tiles">
-  <div class="tile"><div class="ic">{icon(IC_USERS)}</div><div><div class="v num">{ASSETS['n_development']:,}명</div><div class="l">학습 환자 (사망률 {MEAN_RISK:.1%})</div></div></div>
-  <div class="tile"><div class="ic">{icon(IC_TARGET)}</div><div><div class="v num">{ASSETS['n_test']:,}명</div><div class="l">테스트 환자 (사망 {ASSETS['test_deaths']:,}명)</div></div></div>
-  <div class="tile"><div class="ic">{icon(IC_ACT)}</div><div><div class="v num">{M['roc_auc']:.3f}</div><div class="l">ROC-AUC · 순위 구분력</div></div></div>
-  <div class="tile"><div class="ic">{icon(IC_GAUGE)}</div><div><div class="v num">{M['average_precision']:.3f}</div><div class="l">PR-AUC · 무작위의 {M['average_precision'] / ASSETS['test_mortality']:.1f}배</div></div></div>
-</div>
-<div class="banner" role="note">{DISCLAIMER}</div>""")
+</header>""")
 
-    with gr.Tabs():
-        with gr.Tab("환자 위험 평가"):
-            with gr.Row(equal_height=False):
-                with gr.Column(scale=11):
-                    sec(1, "환자 정보")
-                    with gr.Row():
-                        age = gr.Textbox(label="나이 (세)", placeholder="예: 65", max_lines=1)
-                        sex = gr.Radio(["남", "여"], label="성별")
-                        icu = gr.Dropdown([(core.ICU_KO.get(c, c), c) for c in ASSETS["icu_categories"]],
-                                          label="첫 ICU 유형", value=None)
-                    with gr.Row():
-                        ex_buttons = [gr.Button(f"예시 {n.replace('가상 환자 ', '')}", size="sm") for n in ASSETS["examples"]]
-                        clear_btn = gr.Button("모두 지우기", size="sm", variant="secondary")
-                    sec(2, "입실 후 첫 24시간 측정값", "검사하지 않았으면 비워 두세요 · 평균·횟수는 비워도 됩니다")
-                    num_inputs = []
-                    with gr.Tabs():
-                        for kind, title in (("vital", "활력징후 7종"), ("lab", "혈액검사 12종")):
-                            with gr.Tab(title):
-                                for key, k2, name, unit, _ in core.VARIABLES:
-                                    if k2 != kind:
-                                        continue
-                                    st = ASSETS["variables"][key]
-                                    q = st["quantiles"]
-                                    hint = {"min": f"예: {q['min']['p50']:.4g}", "mean": "비우면 중간값",
-                                            "max": f"예: {q['max']['p50']:.4g}", "count": f"비우면 {st['count_median']}회"}
-                                    with gr.Row(equal_height=True):
-                                        gr.HTML(f"<div class='varname'>{name}<span class='unit'>{unit}</span></div>",
-                                                min_width=110)
-                                        for f in FIELDS:
-                                            num_inputs.append(gr.Textbox(label=FIELD_KO[f], placeholder=hint[f],
-                                                                         max_lines=1, min_width=90))
-                    run_btn = gr.Button("28일 사망 위험 계산", variant="primary", size="lg")
-                    status = gr.HTML()
-                with gr.Column(scale=9):
-                    sec(3, "결과")
-                    out_card = gr.HTML(f"<div class='card empty'><div class='big-ic'>{icon(IC_HEART, 32)}</div>"
-                                       "<b>환자 정보를 넣고 ‘28일 사망 위험 계산’을 누르세요</b>"
-                                       "<div class='muted' style='margin-top:4px'>예시 버튼을 누르면 바로 결과가 나옵니다.</div></div>")
-                    out_factor = gr.Plot(label="이 환자의 위험 요인")
-                    out_text = gr.HTML()
-                    out_pos = gr.Plot(label="테스트 환자 분포에서의 위치")
-
-            all_inputs = [age, sex, icu] + num_inputs
-            outputs = [out_card, out_factor, out_pos, out_text, status]
-            run_btn.click(run, all_inputs, outputs)
-            for b, name in zip(ex_buttons, ASSETS["examples"]):
-                b.click(lambda n=name: example_values(n), None, all_inputs).then(run, all_inputs, outputs)
-            clear_btn.click(clear_values, None, all_inputs)
-
-        with gr.Tab("여러 환자 한 번에 (CSV)"):
-            gr.Markdown("양식 파일을 내려받아 한 줄에 환자 한 명씩 채운 뒤 올리면, 환자별 예측 확률·위험 수준·주요 요인을 표로 돌려줍니다. "
-                        "열 이름은 `변수_min`, `변수_mean`, `변수_max`, `변수_count` 형식이며 미측정 검사는 비워 둡니다. "
-                        "파일은 이 컴퓨터에서만 처리되고 저장되지 않습니다.")
+    with gr.Row(equal_height=False):
+        with gr.Column(scale=11):
+            sec(1, "환자 정보")
             with gr.Row():
-                tpl_btn = gr.Button("양식 파일 만들기 (예시 2명 포함)")
-                tpl_file = gr.File(label="양식")
-            up = gr.File(label="환자 CSV 올리기", file_types=[".csv"])
-            table = gr.Dataframe(label="예측 결과", wrap=True)
-            result_file = gr.File(label="결과 내려받기")
-            tpl_btn.click(template_file, None, tpl_file)
-            up.change(batch, up, [table, result_file])
-
-        with gr.Tab("모델 정보·한계"):
-            gr.Markdown(MODEL_MD)
+                age = gr.Textbox(label="나이 (세)", placeholder="예: 65", max_lines=1)
+                sex = gr.Radio(["남", "여"], label="성별")
+                icu = gr.Dropdown([(core.ICU_KO.get(c, c), c) for c in ASSETS["icu_categories"]],
+                                  label="첫 ICU 유형", value=None)
             with gr.Row():
-                gr.Image(str(core.OUT / "roc.png"), show_label=False)
-                gr.Image(str(core.OUT / "pr.png"), show_label=False)
-                gr.Plot(calibration_figure(), show_label=False)
-            gr.Markdown("#### 경보 기준별 테스트 성능 (사망 1,005명 · 생존 3,512명)")
-            gr.Dataframe(threshold_table(), interactive=False)
+                ex_buttons = [gr.Button(f"환자{i}", size="sm") for i, _ in enumerate(ASSETS["examples"], 1)]
+                clear_btn = gr.Button("모두 지우기", size="sm", variant="secondary")
+            sec(2, "입실 후 첫 24시간 측정값", "검사하지 않았으면 비워 두세요 · 평균·횟수는 비워도 됩니다")
+            num_inputs = []
+            with gr.Tabs():
+                for kind, title in (("vital", "활력징후 7종"), ("lab", "혈액검사 12종")):
+                    with gr.Tab(title):
+                        for key, k2, name, unit, _ in core.VARIABLES:
+                            if k2 != kind:
+                                continue
+                            st = ASSETS["variables"][key]
+                            q = st["quantiles"]
+                            hint = {"min": f"예: {q['min']['p50']:.4g}", "mean": "비우면 중간값",
+                                    "max": f"예: {q['max']['p50']:.4g}", "count": f"비우면 {st['count_median']}회"}
+                            with gr.Row(equal_height=True):
+                                gr.HTML(f"<div class='varname'>{name}<span class='unit'>{unit}</span></div>",
+                                        min_width=110)
+                                for f in FIELDS:
+                                    num_inputs.append(gr.Textbox(label=FIELD_KO[f], placeholder=hint[f],
+                                                                 max_lines=1, min_width=90))
+            run_btn = gr.Button("28일 사망 위험 계산", variant="primary", size="lg")
+            status = gr.HTML()
+        with gr.Column(scale=9):
+            sec(3, "결과")
+            out_card = gr.HTML(f"<div class='card empty'><div class='big-ic'>{icon(IC_HEART, 32)}</div>"
+                               "<b>환자 정보를 넣고 ‘28일 사망 위험 계산’을 누르세요</b>"
+                               "<div class='muted' style='margin-top:4px'>환자1·환자2 버튼을 누르면 바로 결과가 나옵니다.</div></div>")
+            out_factor = gr.Plot(label="이 환자의 위험 요인")
+            out_text = gr.HTML()
+            out_pos = gr.Plot(label="테스트 환자 분포에서의 위치")
 
-    gr.HTML(f"<div class='muted' style='text-align:center;margin-top:8px'>{DISCLAIMER}</div>")
+    all_inputs = [age, sex, icu] + num_inputs
+    outputs = [out_card, out_factor, out_pos, out_text, status]
+    run_btn.click(run, all_inputs, outputs)
+    for b, name in zip(ex_buttons, ASSETS["examples"]):
+        b.click(lambda n=name: example_values(n), None, all_inputs).then(run, all_inputs, outputs)
+    clear_btn.click(clear_values, None, all_inputs)
+
+    gr.HTML(f"<div class='muted' style='text-align:center;margin-top:18px;font-size:12px'>{FOOTNOTE}</div>")
 
 
 if __name__ == "__main__":
